@@ -91,7 +91,16 @@ export function formatLocalDate(date: Date): string {
 
 function isDriveOp(value: unknown): value is DriveOp {
   if (!value || typeof value !== "object") return false;
-  const op = value as Partial<StartOp & StopOp>;
+  const op = value as {
+    id?: unknown;
+    kind?: unknown;
+    recorded_at?: unknown;
+    lat?: unknown;
+    lng?: unknown;
+    accuracy_m?: unknown;
+    local_date?: unknown;
+    stop_id?: unknown;
+  };
   if (typeof op.id !== "string" || typeof op.recorded_at !== "string") return false;
   if (op.kind === "start") {
     return (
