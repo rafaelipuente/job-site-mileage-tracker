@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { StartStopButton } from "../components/StartStopButton";
-import { ElapsedTimer } from "../components/ElapsedTimer";
 import { SaveLocationButton } from "../components/SaveLocationButton";
+import { ActiveSessionPanel } from "../components/ActiveSessionPanel";
 import { useGeolocation } from "../hooks/useGeolocation";
 import { getToday, type Workday } from "../api/stops";
 import {
@@ -95,6 +95,32 @@ export function HomePage() {
     );
   }
 
+  const handleStop = async () => {
+    await stopMutation.mutateAsync();
+  };
+
+  if (isActive && timerStart) {
+    return (
+      <div 
+        className="flex-1 flex flex-col items-center justify-center px-6"
+        style={{ paddingBottom: 'calc(80px + env(safe-area-inset-bottom, 0px))' }}
+      >
+        <ActiveSessionPanel
+          timerStart={timerStart}
+          address={activeStop?.address ?? null}
+          isOffline={!activeStop && queue.length > 0}
+          onStop={handleStop}
+          disabled={stopMutation.isPending}
+          todayStats={workday ? {
+            totalMinutes: workday.total_on_site_minutes,
+            totalMiles: workday.total_miles,
+            stopCount: workday.stops.length,
+          } : undefined}
+        />
+      </div>
+    );
+  }
+
   return (
     <div 
       className="flex-1 flex flex-col items-center justify-center px-6"
@@ -111,47 +137,26 @@ export function HomePage() {
           </div>
         )}
 
-        {isActive && timerStart && (
-          <div className="mb-10 text-center">
-            <ElapsedTimer startTime={timerStart} />
-          </div>
-        )}
-
         <StartStopButton
           isActive={isActive}
           onStart={async () => { await startMutation.mutateAsync(); }}
-          onStop={async () => { await stopMutation.mutateAsync(); }}
+          onStop={handleStop}
           disabled={startMutation.isPending || stopMutation.isPending}
         />
 
         <div className="mt-10 text-center px-4">
-          {isActive && activeStop ? (
-            <>
-              <p className="text-sm mb-2 uppercase tracking-wider font-medium" style={{ color: 'var(--text-tertiary)' }}>
-                Currently at
-              </p>
-              <p className="text-lg font-medium leading-relaxed" style={{ color: 'var(--text-primary)' }}>
-                {activeStop.address}
-              </p>
-            </>
-          ) : isActive ? (
-            <p className="text-base" style={{ color: 'var(--text-secondary)' }}>
-              Saved on this phone. It will upload when you have signal.
-            </p>
-          ) : (
-            <p className="text-base" style={{ color: 'var(--text-tertiary)' }}>
-              Tap Start when you arrive at a job site
-            </p>
-          )}
+          <p className="text-base" style={{ color: 'var(--text-tertiary)' }}>
+            Tap Start when you arrive at a job site
+          </p>
         </div>
 
-        {queue.length > 0 && !(isActive && !activeStop) && (
+        {queue.length > 0 && (
           <p className="mt-6 text-sm text-center" style={{ color: 'var(--text-secondary)' }}>
             Saved on this phone. It will upload when you have signal.
           </p>
         )}
 
-        {workday && !isActive && workday.stops.length > 0 && (
+        {workday && workday.stops.length > 0 && (
           <div className="mt-10 grid grid-cols-2 gap-4 text-center w-full max-w-xs">
             <StatCard 
               value={formatMinutes(workday.total_on_site_minutes)}
