@@ -194,14 +194,14 @@ The app's API base is baked in at build time:
 
 Point both at the hosted HTTPS API. Move `frontend/.env.local` aside before `npm run build` so dev auto-login is not included. He creates a real account on the phone.
 
-As of this writing the hosted API is not up. Render has a free Postgres instance `mileage-tracker-db` (Oregon), and `render.yaml` is ready for a free web service, but Render cannot read the private repo until GitHub is connected at https://dashboard.render.com/u/settings#account-security. Free Render web services cold-start after about 15 minutes idle; the phone keeps unsynced taps until the API responds.
+The hosted API is https://mileage-tracker-api-5yan.onrender.com. It uses the free Render web service and the free Postgres database `mileage-tracker-db`. Free Render web services cold-start after about 15 minutes idle; the phone keeps unsynced taps until the API responds.
 
 Rebuild and reinstall:
 
 ```bash
 cd frontend
-VITE_API_URL=https://YOUR-API.onrender.com \
-CAPACITOR_API_URL=https://YOUR-API.onrender.com \
+VITE_API_URL=https://mileage-tracker-api-5yan.onrender.com \
+CAPACITOR_API_URL=https://mileage-tracker-api-5yan.onrender.com \
 npm run build
 npx cap sync ios
 cd ios/App
