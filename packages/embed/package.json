@@ -1,0 +1,31 @@
+{
+  "name": "@mileage-tracker/embed",
+  "version": "0.2.0",
+  "description": "Web component for embedding mileage tracker",
+  "type": "module",
+  "main": "./dist/mileage-tracker.js",
+  "module": "./dist/mileage-tracker.js",
+  "types": "./dist/mileage-tracker.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/mileage-tracker.ts --format esm --dts --clean",
+    "dev": "tsup src/mileage-tracker.ts --format esm --dts --watch"
+  },
+  "dependencies": {
+    "@mileage-tracker/core": "file:../core"
+  },
+  "devDependencies": {
+    "tsup": "^8.0.0",
+    "typescript": "^5.3.0"
+  },
+  "keywords": [
+    "mileage",
+    "tracker",
+    "web-component",
+    "custom-element",
+    "embed"
+  ],
+  "license": "MIT"
+}

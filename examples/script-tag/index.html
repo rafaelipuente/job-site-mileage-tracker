@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Mileage Tracker - Script Tag Example</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #000;
+      color: #fff;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 24px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: #1c1c1e;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .label {
+      font-size: 14px;
+      color: #8e8e93;
+      margin-bottom: 8px;
+    }
+    .error {
+      background: rgba(255, 69, 58, 0.2);
+      color: #ff453a;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .error.visible { display: block; }
+    .btn {
+      padding: 12px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      margin-bottom: 12px;
+    }
+    .btn-primary {
+      background: #30d158;
+      color: #fff;
+    }
+    .btn-secondary {
+      background: #0a84ff;
+      color: #fff;
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .locations {
+      margin-top: 8px;
+    }
+    .location-item {
+      padding: 8px 0;
+      border-bottom: 1px solid #2c2c2e;
+    }
+    .location-item:last-child {
+      border-bottom: none;
+    }
+    .location-address {
+      font-size: 14px;
+    }
+    .location-type {
+      font-size: 12px;
+      color: #8e8e93;
+    }
+    .status {
+      font-size: 12px;
+      color: #636366;
+      text-align: center;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Mileage Tracker Demo</h1>
+    
+    <div id="error" class="error"></div>
+
+    <div class="card">
+      <div class="label">Current Position</div>
+      <div id="position">Waiting for location...</div>
+    </div>
+
+    <button id="startBtn" class="btn btn-primary" disabled>
+      Start Tracking
+    </button>
+
+    <button id="saveBtn" class="btn btn-secondary" disabled>
+      Save Location
+    </button>
+
+    <div class="card">
+      <div class="label">Saved Locations (<span id="count">0</span>)</div>
+      <div id="locations" class="locations"></div>
+    </div>
+
+    <div class="status" id="status">Loading...</div>
+  </div>
+
+  <script>
+    // Configuration
+    const CONFIG = {
+      TOKEN_SERVER_URL: 'http://localhost:3001',
+      API_URL: 'http://localhost:8000',
+      PUBLISHABLE_KEY: 'pk_live_your_key_here',
+      USER_ID: 'demo-user-' + Math.random().toString(36).substr(2, 9),
+    };
+
+    // State
+    let token = null;
+    let position = null;
+    let isTracking = false;
+    let watchId = null;
+    const locations = [];
+
+    // DOM Elements
+    const errorEl = document.getElementById('error');
+    const positionEl = document.getElementById('position');
+    const startBtn = document.getElementById('startBtn');
+    const saveBtn = document.getElementById('saveBtn');
+    const locationsEl = document.getElementById('locations');
+    const countEl = document.getElementById('count');
+    const statusEl = document.getElementById('status');
+
+    // Utilities
+    function showError(message) {
+      errorEl.textContent = message;
+      errorEl.classList.add('visible');
+      setTimeout(() => errorEl.classList.remove('visible'), 5000);
+    }
+
+    function updateStatus() {
+      statusEl.textContent = token ? '✓ Token valid' : '⏳ Loading...';
+    }
+
+    function updatePosition(pos) {
+      position = {
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        accuracy_m: pos.coords.accuracy,
+        speed_mps: pos.coords.speed,
+      };
+
+      const speedMph = position.speed_mps ? (position.speed_mps * 2.237).toFixed(0) : null;
+      
+      positionEl.innerHTML = `
+        ${position.lat.toFixed(6)}, ${position.lng.toFixed(6)}<br>
+        <span style="color: #8e8e93">
+          ±${position.accuracy_m.toFixed(0)}m
+          ${speedMph ? ` • ${speedMph} mph` : ''}
+        </span>
+      `;
+
+      startBtn.disabled = !token || isTracking;
+      saveBtn.disabled = !token;
+    }
+
+    function renderLocations() {
+      countEl.textContent = locations.length;
+      locationsEl.innerHTML = locations.map(loc => `
+        <div class="location-item">
+          <div class="location-address">${loc.address}</div>
+          <div class="location-type">${loc.type === 'manual' ? 'Manual' : 'Auto'}</div>
+        </div>
+      `).join('');
+    }
+
+    // API Functions
+    async function getToken() {
+      try {
+        const response = await fetch(`${CONFIG.TOKEN_SERVER_URL}/api/mileage-token`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: CONFIG.USER_ID,
+            name: 'Demo User',
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error('Token exchange failed');
+        }
+
+        const data = await response.json();
+        token = data.token;
+        updateStatus();
+        return token;
+      } catch (err) {
+        showError(`Token error: ${err.message}`);
+        return null;
+      }
+    }
+
+    async function startTracking() {
+      if (!token || !position) return;
+
+      try {
+        const response = await fetch(`${CONFIG.API_URL}/v1/embed/stops/start`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`,
+            'X-Publishable-Key': CONFIG.PUBLISHABLE_KEY,
+          },
+          body: JSON.stringify({
+            lat: position.lat,
+            lng: position.lng,
+            accuracy_m: position.accuracy_m,
+          }),
+        });
+
+        if (!response.ok) {
+          const data = await response.json();
+          throw new Error(data.detail || 'Failed to start');
+        }
+
+        const stop = await response.json();
+        isTracking = true;
+        startBtn.textContent = 'Tracking...';
+        startBtn.disabled = true;
+        locations.unshift({ ...stop, type: 'stop_start' });
+        renderLocations();
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    async function saveLocation() {
+      if (!token || !position) return;
+
+      try {
+        const response = await fetch(`${CONFIG.API_URL}/v1/embed/save-location`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`,
+            'X-Publishable-Key': CONFIG.PUBLISHABLE_KEY,
+          },
+          body: JSON.stringify({
+            lat: position.lat,
+            lng: position.lng,
+            accuracy_m: position.accuracy_m,
+            speed_mps: position.speed_mps,
+          }),
+        });
+
+        if (!response.ok) {
+          const data = await response.json();
+          if (data.detail?.code === 'moving_too_fast') {
+            showError(`Slow down! Moving at ${data.detail.speed_mph?.toFixed(0)} mph`);
+            return;
+          }
+          throw new Error(data.detail || 'Failed to save');
+        }
+
+        const result = await response.json();
+        locations.unshift({ ...result.location, type: 'manual' });
+        renderLocations();
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    // Geolocation
+    function startWatching() {
+      if (!navigator.geolocation) {
+        showError('Geolocation not supported');
+        return;
+      }
+
+      watchId = navigator.geolocation.watchPosition(
+        updatePosition,
+        (err) => showError(`Location error: ${err.message}`),
+        { enableHighAccuracy: true }
+      );
+    }
+
+    // Event Listeners
+    startBtn.addEventListener('click', startTracking);
+    saveBtn.addEventListener('click', saveLocation);
+
+    // Initialize
+    async function init() {
+      await getToken();
+      startWatching();
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,658 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   DESIGN TOKENS - Liquid Glass Theme
+   See docs/DESIGN.md for full documentation
+   ========================================================================== */
+
+:root {
+  /* ---------- Typography ---------- */
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "Helvetica Neue", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* ---------- Safe Areas ---------- */
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+
+  /* ---------- Colors: Light Theme ---------- */
+  --color-bg-gradient-start: #f0f4f8;
+  --color-bg-gradient-end: #e8ecf1;
+  --color-bg-primary: linear-gradient(180deg, var(--color-bg-gradient-start) 0%, var(--color-bg-gradient-end) 100%);
+  
+  /* Glass surfaces */
+  --glass-bg: rgba(255, 255, 255, 0.65);
+  --glass-bg-heavy: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.8);
+  --glass-shadow: 0 8px 32px rgba(100, 120, 140, 0.12), 0 2px 8px rgba(100, 120, 140, 0.08);
+  --glass-shadow-lg: 0 16px 48px rgba(100, 120, 140, 0.18), 0 4px 16px rgba(100, 120, 140, 0.1);
+  --glass-blur: 20px;
+  
+  /* Text colors */
+  --text-primary: #1a1a2e;
+  --text-secondary: #6b7280;
+  --text-tertiary: #9ca3af;
+  --text-inverse: #ffffff;
+  
+  /* Accent colors */
+  --accent-primary: #0a84ff;
+  --accent-success: #30d158;
+  --accent-danger: #ff453a;
+  
+  /* Iridescent accents - the holographic glow */
+  --iridescent-cyan: #22d3ee;
+  --iridescent-teal: #2dd4bf;
+  --iridescent-violet: #a78bfa;
+  --iridescent-pink: #f472b6;
+  --iridescent-peach: #fb923c;
+  --iridescent-gradient: linear-gradient(135deg, 
+    var(--iridescent-cyan) 0%, 
+    var(--iridescent-teal) 25%, 
+    var(--iridescent-violet) 50%, 
+    var(--iridescent-pink) 75%, 
+    var(--iridescent-peach) 100%);
+  
+  /* Orb button gradients */
+  --orb-idle-gradient: radial-gradient(ellipse at 30% 30%, 
+    rgba(34, 211, 238, 0.4) 0%, 
+    rgba(45, 212, 191, 0.3) 30%, 
+    rgba(167, 139, 250, 0.2) 60%, 
+    transparent 80%);
+  --orb-active-gradient: radial-gradient(ellipse at 30% 30%, 
+    rgba(255, 69, 58, 0.4) 0%, 
+    rgba(244, 114, 182, 0.3) 40%, 
+    transparent 70%);
+  
+  /* Spacing */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-full: 9999px;
+  
+  /* Tab bar */
+  --tab-bar-height: 52px;
+  --tab-bar-bg: rgba(255, 255, 255, 0.7);
+}
+
+/* ---------- Dark Mode Variant ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg-gradient-start: #0f0f1a;
+    --color-bg-gradient-end: #1a1a2e;
+    
+    --glass-bg: rgba(255, 255, 255, 0.08);
+    --glass-bg-heavy: rgba(255, 255, 255, 0.12);
+    --glass-border: rgba(255, 255, 255, 0.15);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.2);
+    --glass-shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.25);
+    
+    --text-primary: #f0f4f8;
+    --text-secondary: #9ca3af;
+    --text-tertiary: #6b7280;
+    
+    --tab-bar-bg: rgba(15, 15, 26, 0.85);
+  }
+}
+
+/* ==========================================================================
+   BASE STYLES
+   ========================================================================== */
+
+html {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--color-bg-primary);
+  color: var(--text-primary);
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: manipulation;
+}
+
+#root {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-primary);
+}
+
+/* ==========================================================================
+   GLASS COMPONENTS
+   ========================================================================== */
+
+/* Base glass surface */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-heavy {
+  background: var(--glass-bg-heavy);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow-lg);
+}
+
+/* Glass card */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Glass pill (buttons, inputs, badges) */
+.glass-pill {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-full);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Iridescent glow effect */
+.iridescent-glow {
+  position: relative;
+}
+
+.iridescent-glow::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: var(--iridescent-gradient);
+  opacity: 0.6;
+  filter: blur(8px);
+  z-index: -1;
+}
+
+/* Animated iridescent glow for active states */
+@keyframes iridescent-pulse {
+  0%, 100% {
+    opacity: 0.4;
+    filter: blur(12px);
+  }
+  50% {
+    opacity: 0.7;
+    filter: blur(16px);
+  }
+}
+
+.iridescent-glow-animated::before {
+  animation: iridescent-pulse 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iridescent-glow-animated::before {
+    animation: none;
+    opacity: 0.5;
+    filter: blur(12px);
+  }
+}
+
+/* ==========================================================================
+   ORB BUTTON (Start/Stop)
+   ========================================================================== */
+
+.orb-button {
+  --mx: 35%;
+  --my: 28%;
+  position: relative;
+  border-radius: 50%;
+  isolation: isolate;
+  overflow: visible;
+  color: #0f172a;
+  background:
+    radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.35) 18%, rgba(255,255,255,0) 42%),
+    radial-gradient(circle at 70% 78%, rgba(167,139,250,0.28) 0%, rgba(167,139,250,0) 55%),
+    radial-gradient(circle at 25% 75%, rgba(34,211,238,0.25) 0%, rgba(34,211,238,0) 55%),
+    rgba(255,255,255,0.18);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  box-shadow:
+    inset 0 2px 6px rgba(255,255,255,0.9),
+    inset 0 -14px 30px rgba(120,140,170,0.18),
+    inset 0 0 0 1px rgba(255,255,255,0.6),
+    0 24px 50px -12px rgba(90,110,150,0.35);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+  animation: orb-breathe 4.5s ease-in-out infinite;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Iridescent rim: rotating conic gradient masked to a thin ring */
+.orb-rim {
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  padding: 3px;
+  opacity: 0.85;
+  background: conic-gradient(from var(--rim-angle, 0deg), #22d3ee, #2dd4bf, #a78bfa, #f472b6, #fb923c, #fde68a, #22d3ee);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: orb-rim-spin 8s linear infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Soft rainbow halo outside the rim */
+.orb-halo {
+  position: absolute;
+  transform: scale(1.45);
+  border-radius: 50%;
+  background: conic-gradient(from var(--rim-angle, 0deg), #22d3ee, #a78bfa, #f472b6, #fb923c, #2dd4bf, #22d3ee);
+  -webkit-mask: radial-gradient(circle, #000 38%, rgba(0,0,0,0.5) 52%, transparent 70%);
+  mask: radial-gradient(circle, #000 38%, rgba(0,0,0,0.5) 52%, transparent 70%);
+  opacity: 0.45;
+  animation: orb-rim-spin 8s linear infinite;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Glossy specular arc near the top */
+.orb-gloss {
+  position: absolute;
+  top: 7%;
+  left: 18%;
+  width: 64%;
+  height: 32%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0));
+  filter: blur(1px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Frosted white label with a sweeping sheen (Magic UI / React Bits "shiny text" style) */
+.orb-label {
+  position: relative;
+  z-index: 3;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  padding-left: 0.22em; /* balance trailing letter-spacing */
+  color: transparent;
+  background:
+    linear-gradient(110deg, rgba(255,255,255,0) 35%, rgba(255,255,255,1) 50%, rgba(255,255,255,0) 65%) var(--sheen-x, -150%) 0 / 250% 100% no-repeat,
+    linear-gradient(180deg, #ffffff 0%, #f1f5ff 55%, #e4e9ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 1px 1.5px rgba(60, 70, 130, 0.55)) drop-shadow(0 3px 12px rgba(110, 80, 210, 0.5));
+  animation: orb-sheen 3.6s ease-in-out infinite;
+}
+.orb-button.active .orb-label {
+  background:
+    linear-gradient(110deg, rgba(255,255,255,0) 35%, rgba(255,255,255,0.95) 50%, rgba(255,255,255,0) 65%) var(--sheen-x, -150%) 0 / 250% 100% no-repeat,
+    linear-gradient(180deg, #fff1f4 0%, #ffd1dc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 1px 1px rgba(150, 40, 80, 0.4)) drop-shadow(0 4px 14px rgba(244, 63, 94, 0.45));
+}
+.orb-button.pressing .orb-label { --sheen-x: 150%; transition: --sheen-x 0.5s ease; }
+
+@property --sheen-x {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: -150%;
+}
+@keyframes orb-sheen {
+  0%, 55% { --sheen-x: -150%; }
+  100% { --sheen-x: 150%; }
+}
+
+.orb-ripple {
+  position: absolute;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  background: radial-gradient(circle, rgba(255,255,255,0.9), rgba(167,139,250,0.35) 50%, rgba(34,211,238,0) 70%);
+  animation: orb-ripple 0.7s ease-out forwards;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.orb-button.pressing {
+  transform: scale(0.92);
+  transition: transform 0.12s ease;
+  box-shadow:
+    inset 0 2px 10px rgba(255,255,255,0.9),
+    inset 0 -8px 20px rgba(120,140,170,0.25),
+    inset 0 0 0 1px rgba(255,255,255,0.7),
+    0 10px 24px -10px rgba(90,110,150,0.4);
+}
+.orb-halo.pressing { opacity: 0.9; transform: scale(1.6); }
+.orb-button { z-index: 1; }
+
+.orb-button.active { animation: orb-breathe 2.2s ease-in-out infinite; }
+.orb-halo.active { opacity: 0.75; animation-duration: 3s; }
+.orb-button.active .orb-rim { animation-duration: 3s; }
+
+.orb-button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+@property --rim-angle {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+@keyframes orb-rim-spin { to { --rim-angle: 360deg; } }
+@keyframes orb-breathe {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.025; }
+}
+@keyframes orb-ripple {
+  from { transform: scale(0.3); opacity: 1; }
+  to { transform: scale(9); opacity: 0; }
+}
+@keyframes orb-pulse-ring {
+  0% { transform: scale(1); opacity: 0.6; }
+  100% { transform: scale(1.3); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-button, .orb-rim, .orb-halo, .orb-label { animation: none !important; }
+}
+
+/* ==========================================================================
+   INPUTS
+   ========================================================================== */
+
+input[type="email"],
+input[type="password"],
+input[type="text"] {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-full);
+  padding: 16px 20px;
+  font-size: 17px;
+  color: var(--text-primary);
+  -webkit-appearance: none;
+  appearance: none;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+input::placeholder {
+  color: var(--text-tertiary);
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--iridescent-cyan);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2), var(--glass-shadow);
+}
+
+/* ==========================================================================
+   BUTTONS
+   ========================================================================== */
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 24px;
+  border-radius: var(--radius-full);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.1s ease, opacity 0.1s ease, box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Primary button - glass with accent color */
+.btn-primary {
+  background: linear-gradient(135deg, var(--iridescent-cyan), var(--iridescent-teal));
+  color: var(--text-inverse);
+  box-shadow: 0 4px 16px rgba(34, 211, 238, 0.3);
+}
+
+.btn-primary:hover:not(:disabled) {
+  box-shadow: 0 6px 20px rgba(34, 211, 238, 0.4);
+}
+
+/* Secondary button - glass */
+.btn-secondary {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  color: var(--text-primary);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Destructive button */
+.btn-danger {
+  background: linear-gradient(135deg, #ff453a, #ff6b6b);
+  color: var(--text-inverse);
+  box-shadow: 0 4px 16px rgba(255, 69, 58, 0.3);
+}
+
+/* Apple Sign In button - per Apple HIG */
+.btn-apple {
+  background: #000000;
+  color: #ffffff;
+  border: none;
+  box-shadow: var(--glass-shadow);
+}
+
+@media (prefers-color-scheme: dark) {
+  .btn-apple {
+    background: #ffffff;
+    color: #000000;
+  }
+}
+
+/* ==========================================================================
+   TAB BAR
+   ========================================================================== */
+
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--tab-bar-height) + var(--safe-area-bottom));
+  padding-bottom: var(--safe-area-bottom);
+  background: var(--tab-bar-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border-top: 1px solid var(--glass-border);
+  z-index: 100;
+}
+
+/* ==========================================================================
+   ACTION SHEET (iOS-style)
+   ========================================================================== */
+
+.action-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 200;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.action-sheet-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.action-sheet {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 201;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+  padding: 8px;
+  padding-bottom: max(8px, var(--safe-area-bottom));
+}
+
+.action-sheet.visible {
+  transform: translateY(0);
+}
+
+.action-sheet-content {
+  background: var(--glass-bg-heavy);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--glass-shadow-lg);
+}
+
+.action-sheet-title {
+  padding: 14px 16px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-align: center;
+  letter-spacing: -0.08px;
+}
+
+.action-sheet-message {
+  padding: 4px 16px 14px;
+  font-size: 13px;
+  color: var(--text-tertiary);
+  text-align: center;
+  line-height: 1.4;
+}
+
+.action-sheet-button {
+  display: block;
+  width: 100%;
+  padding: 18px 16px;
+  font-size: 20px;
+  font-weight: 400;
+  text-align: center;
+  border: none;
+  background: transparent;
+  color: var(--accent-primary);
+  cursor: pointer;
+  border-top: 0.5px solid var(--glass-border);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.action-sheet-button:first-of-type {
+  border-top: none;
+}
+
+.action-sheet-button:active {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+@media (prefers-color-scheme: dark) {
+  .action-sheet-button:active {
+    background: rgba(255, 255, 255, 0.05);
+  }
+}
+
+.action-sheet-button.destructive {
+  color: var(--accent-danger);
+  font-weight: 600;
+}
+
+.action-sheet-cancel {
+  background: var(--glass-bg-heavy);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  margin-top: 8px;
+  box-shadow: var(--glass-shadow);
+}
+
+.action-sheet-cancel .action-sheet-button {
+  font-weight: 600;
+  border-top: none;
+}
+
+/* ==========================================================================
+   SAFE AREA UTILITIES
+   ========================================================================== */
+
+@supports (padding: env(safe-area-inset-bottom)) {
+  .safe-area-inset {
+    padding-top: var(--safe-area-top);
+    padding-bottom: var(--safe-area-bottom);
+    padding-left: var(--safe-area-left);
+    padding-right: var(--safe-area-right);
+  }
+  
+  .safe-bottom {
+    padding-bottom: max(16px, var(--safe-area-bottom));
+  }
+  
+  .safe-top {
+    padding-top: max(16px, var(--safe-area-top));
+  }
+}
+
+/* ==========================================================================
+   HAPTIC FEEDBACK
+   ========================================================================== */
+
+@media (hover: none) and (pointer: coarse) {
+  .haptic-press:active {
+    transform: scale(0.97);
+  }
+}
+
+/* ==========================================================================
+   KEYFRAME ANIMATIONS
+   ========================================================================== */
+
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(-25%);
+    animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+  }
+  50% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}

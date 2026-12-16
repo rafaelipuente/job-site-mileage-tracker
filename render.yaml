@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: mileage-tracker-api
+    runtime: python
+    buildCommand: cd backend && pip install .
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mileage-tracker-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false
+      - key: GEOCODER_USER_AGENT
+        value: job-site-mileage-tracker/1.0
+      - key: MAPBOX_TOKEN
+        sync: false
+    healthCheckPath: /health
+
+databases:
+  - name: mileage-tracker-db
+    plan: free
+    databaseName: mileage_tracker
