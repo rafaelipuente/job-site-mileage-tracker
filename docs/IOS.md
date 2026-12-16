@@ -208,7 +208,7 @@ cd ios/App
 xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
   -destination 'id=00008140-000E1104260B001C' \
   -allowProvisioningUpdates \
-  DEVELOPMENT_TEAM=DKTN5YLKR4 CODE_SIGN_STYLE=Automatic \
+  DEVELOPMENT_TEAM=5264FZA3B7 CODE_SIGN_STYLE=Automatic \
   -derivedDataPath build
 xcrun devicectl device install app --device 00008140-000E1104260B001C \
   build/Build/Products/Debug-iphoneos/App.app
@@ -216,7 +216,7 @@ xcrun devicectl device process launch --device 00008140-000E1104260B001C \
   com.rafaelipuente.mileagetracker
 ```
 
-Sign with team `DKTN5YLKR4` (`Apple Development: rafaelipuente@gmail.com`). On a free personal team, iOS deletes the app about 7 days after install. Rebuild and reinstall to keep using it.
+Sign with personal team `5264FZA3B7` (`Apple Development: rafaelipuente@gmail.com`). On a free personal team, iOS deletes the app about 7 days after install. Rebuild and reinstall to keep using it. After install, trust the developer in Settings → General → VPN & Device Management.
 
 ### What is saved without a network
 
