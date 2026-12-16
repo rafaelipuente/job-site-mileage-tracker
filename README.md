@@ -82,7 +82,7 @@ The site is at http://localhost:3333 and expects the API at http://localhost:555
 
 ### iPhone
 
-Plug in the phone, unlock it, and trust this Mac. Xcode has to be signed in to the Apple ID for team `DKTN5YLKR4` (Xcode → Settings → Accounts), or it cannot create a provisioning profile. Build against the hosted API without the local auto-login file:
+Plug in the phone, unlock it, and trust this Mac. Xcode has to be signed in to the Apple ID for personal team `5264FZA3B7` (Xcode → Settings → Accounts), or it cannot create a provisioning profile. The bundle id is `com.rafaelipuente.mileagetracker`. After install, trust the developer in Settings → General → VPN & Device Management. Build against the hosted API without the local auto-login file:
 
 ```bash
 cd frontend
@@ -96,7 +96,7 @@ cd ios/App
 xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
   -destination 'id=YOUR-IPHONE-UDID' \
   -allowProvisioningUpdates \
-  DEVELOPMENT_TEAM=DKTN5YLKR4 CODE_SIGN_STYLE=Automatic \
+  DEVELOPMENT_TEAM=5264FZA3B7 CODE_SIGN_STYLE=Automatic \
   -derivedDataPath build build
 ```
 

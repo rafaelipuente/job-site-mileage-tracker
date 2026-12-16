@@ -3,7 +3,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 const apiUrl = process.env.CAPACITOR_API_URL || 'http://localhost:5555';
 
 const config: CapacitorConfig = {
-  appId: 'com.mileagetracker.app',
+  appId: 'com.rafaelipuente.mileagetracker',
   appName: 'Job Site Mileage Tracker',
   webDir: 'dist',
   

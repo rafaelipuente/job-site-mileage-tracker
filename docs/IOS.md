@@ -101,7 +101,7 @@ The app uses these native plugins:
 4. Select **App** → **Continue**
 5. Enter:
    - Description: "Job Site Mileage Tracker"
-   - Bundle ID: `com.mileagetracker.app` (must match `capacitor.config.ts`)
+   - Bundle ID: `com.rafaelipuente.mileagetracker` (must match `capacitor.config.ts`)
 6. Enable capabilities:
    - ✅ Sign In with Apple
    - ✅ Push Notifications (optional, for future use)
@@ -213,7 +213,7 @@ xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
 xcrun devicectl device install app --device 00008140-000E1104260B001C \
   build/Build/Products/Debug-iphoneos/App.app
 xcrun devicectl device process launch --device 00008140-000E1104260B001C \
-  com.mileagetracker.app
+  com.rafaelipuente.mileagetracker
 ```
 
 Sign with team `DKTN5YLKR4` (`Apple Development: rafaelipuente@gmail.com`). On a free personal team, iOS deletes the app about 7 days after install. Rebuild and reinstall to keep using it.
@@ -244,7 +244,7 @@ For development builds, your device must be registered in your Developer Portal.
 | Variable | Example | Description |
 |----------|---------|-------------|
 | `CORS_ORIGINS` | See below | Comma-separated allowed origins |
-| `APPLE_CLIENT_ID` | `com.mileagetracker.app` | Bundle ID for Sign in with Apple |
+| `APPLE_CLIENT_ID` | `com.rafaelipuente.mileagetracker` | Bundle ID for Sign in with Apple |
 
 ### CORS Configuration for iOS
 
@@ -252,11 +252,11 @@ When running in the iOS Simulator or on a device, Capacitor apps make requests f
 
 ```bash
 # In backend/.env
-CORS_ORIGINS=http://localhost:3333,http://localhost:5173,capacitor://localhost,capacitor://com.mileagetracker.app
+CORS_ORIGINS=http://localhost:3333,http://localhost:5173,capacitor://localhost,capacitor://com.rafaelipuente.mileagetracker
 ```
 
 - `capacitor://localhost` - iOS Simulator
-- `capacitor://com.mileagetracker.app` - Physical device builds
+- `capacitor://com.rafaelipuente.mileagetracker` - Physical device builds
 
 See `backend/.env.example` for the full configuration.
 
