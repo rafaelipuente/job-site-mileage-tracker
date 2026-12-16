@@ -6,10 +6,13 @@ from sqlalchemy import engine_from_config, pool
 from alembic import context
 
 # Load .env file if it exists (same as app does)
-from dotenv import load_dotenv
+try:
+    from dotenv import load_dotenv
+except ImportError:
+    load_dotenv = None
 
 env_path = Path(__file__).parent.parent / ".env"
-if env_path.exists():
+if load_dotenv is not None and env_path.exists():
     load_dotenv(env_path)
 
 config = context.config
@@ -27,6 +30,8 @@ def get_url() -> str:
     Converts postgresql:// to postgresql+psycopg2:// for psycopg2 driver.
     """
     url = os.environ.get("DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/mileage_tracker")
+    if url.startswith("postgres://"):
+        url = url.replace("postgres://", "postgresql://", 1)
     if url.startswith("postgresql://"):
         url = url.replace("postgresql://", "postgresql+psycopg2://", 1)
     return url
