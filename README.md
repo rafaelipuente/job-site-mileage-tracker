@@ -127,6 +127,43 @@ The project includes a Capacitor-based iOS app with:
 
 See [`docs/IOS.md`](docs/IOS.md) for setup and deployment instructions.
 
+### Run on your iPhone
+
+The iPhone app is the Capacitor project in `frontend/ios`. It is signed with the Apple Development identity for rafaelipuente@gmail.com, team `DKTN5YLKR4`. If that team is a free personal Apple ID, the installed app expires after about 7 days and must be rebuilt and reinstalled.
+
+The public API is not live yet. A free Render Postgres database named `mileage-tracker-db` exists in the Oregon workspace, and `render.yaml` describes the free web service. Render could not clone the private GitHub repo because Git deployment credentials are not connected. Connect GitHub at https://dashboard.render.com/u/settings#account-security and grant this repository, then apply the Blueprint. After the service is healthy, its HTTPS URL is the API base.
+
+Build the phone app only after that URL exists. Do not use `frontend/.env.local` for this build (that file turns on dev auto-login):
+
+```bash
+cd frontend
+mv .env.local /tmp/mileage-env-local.bak  # if the file exists
+VITE_API_URL=https://YOUR-API.onrender.com \
+CAPACITOR_API_URL=https://YOUR-API.onrender.com \
+npm run build
+npx cap sync ios
+mv /tmp/mileage-env-local.bak .env.local  # restore local testing
+```
+
+Then, with the iPhone unlocked and plugged in:
+
+```bash
+cd ios/App
+xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
+  -destination 'id=00008140-000E1104260B001C' \
+  -allowProvisioningUpdates \
+  DEVELOPMENT_TEAM=DKTN5YLKR4 CODE_SIGN_STYLE=Automatic \
+  -derivedDataPath build
+xcrun devicectl device install app --device 00008140-000E1104260B001C \
+  build/Build/Products/Debug-iphoneos/App.app
+xcrun devicectl device process launch --device 00008140-000E1104260B001C \
+  com.mileagetracker.app
+```
+
+He signs up for a real account on the phone. The dev auto-login must stay out of this build.
+
+Render's free web service sleeps after about 15 minutes without traffic. The first open after that can take up to a minute while it wakes. Start and stop taps are stored on the phone and uploaded when the API answers, including the time they were tapped.
+
 ### Quick Start (Simulator)
 
 ```bash
@@ -138,7 +175,8 @@ npm run cap:ios  # Builds web, syncs to Capacitor, opens Xcode
 
 ## Known Limitations
 
-- **Web PWA**: Geolocation only works while the app is foregrounded. Use the iOS native app for background tracking.
+- **Web PWA**: Geolocation only works while the app is foregrounded. Use the iOS native app for background location permission. Mileage is still the road distance between Start taps, not a GPS breadcrumb recorded in a pocket.
+- **Offline taps**: Start and Stop are saved on the phone if the API cannot be reached, then uploaded with the original times. A drive that was never tapped is not stored.
 - **Geocoding rate limits**: Nominatim has a 1 request/second limit. High-volume usage should use Mapbox.
 - **OSRM availability**: The public OSRM server may be slow or unavailable; falls back to haversine estimate.
 

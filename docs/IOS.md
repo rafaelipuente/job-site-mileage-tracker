@@ -179,6 +179,49 @@ The app includes NSAppTransportSecurity exceptions for localhost. If it still fa
 2. Grant "Always" location permission when prompted
 3. Test on a real device (simulator has limited background support)
 
+## Run on your iPhone
+
+The owner's iPhone 16 Pro (UDID `00008140-000E1104260B001C`) is the device this project is built for. Developer Mode on that phone is already enabled. The Mac must be able to see it as connected (`xcrun devicectl list devices`). If the state is `unavailable`, unlock the phone, keep it plugged in, and tap Trust if iOS asks.
+
+### API URL
+
+`Info.plist` already has When In Use and Always location strings, and `UIBackgroundModes` includes `location`.
+
+The app's API base is baked in at build time:
+
+- `VITE_API_URL` is what the React app calls
+- `CAPACITOR_API_URL` is read by `capacitor.config.ts`
+
+Point both at the hosted HTTPS API. Move `frontend/.env.local` aside before `npm run build` so dev auto-login is not included. He creates a real account on the phone.
+
+As of this writing the hosted API is not up. Render has a free Postgres instance `mileage-tracker-db` (Oregon), and `render.yaml` is ready for a free web service, but Render cannot read the private repo until GitHub is connected at https://dashboard.render.com/u/settings#account-security. Free Render web services cold-start after about 15 minutes idle; the phone keeps unsynced taps until the API responds.
+
+Rebuild and reinstall:
+
+```bash
+cd frontend
+VITE_API_URL=https://YOUR-API.onrender.com \
+CAPACITOR_API_URL=https://YOUR-API.onrender.com \
+npm run build
+npx cap sync ios
+cd ios/App
+xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
+  -destination 'id=00008140-000E1104260B001C' \
+  -allowProvisioningUpdates \
+  DEVELOPMENT_TEAM=DKTN5YLKR4 CODE_SIGN_STYLE=Automatic \
+  -derivedDataPath build
+xcrun devicectl device install app --device 00008140-000E1104260B001C \
+  build/Build/Products/Debug-iphoneos/App.app
+xcrun devicectl device process launch --device 00008140-000E1104260B001C \
+  com.mileagetracker.app
+```
+
+Sign with team `DKTN5YLKR4` (`Apple Development: rafaelipuente@gmail.com`). On a free personal team, iOS deletes the app about 7 days after install. Rebuild and reinstall to keep using it.
+
+### What is saved without a network
+
+The home screen does not record a GPS trail while the phone is in a pocket. Tapping Start saves one location. Tapping Stop closes that stop. Miles are the driving route between those stops, calculated on the server. If the API is asleep or there is no signal, those taps are written to storage on the phone and sent later with the original times. A drive that was never tapped is not logged.
+
 ## Testing on Real Device
 
 1. Connect your iPhone via USB
