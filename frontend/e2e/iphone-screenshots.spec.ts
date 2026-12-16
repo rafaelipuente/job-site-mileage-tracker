@@ -11,7 +11,7 @@ test.describe("Liquid Glass UI Screenshots - iPhone 16 Pro (393x852)", () => {
     await expect(page.locator("form")).toBeVisible();
     
     await page.screenshot({
-      path: "/opt/cursor/artifacts/screenshot-login.png",
+      path: "../docs/screenshots/screenshot-login.png",
       fullPage: false,
     });
   });
@@ -21,7 +21,7 @@ test.describe("Liquid Glass UI Screenshots - iPhone 16 Pro (393x852)", () => {
     await expect(page.getByRole("heading", { name: "Create Account" })).toBeVisible();
     
     await page.screenshot({
-      path: "/opt/cursor/artifacts/screenshot-signup.png",
+      path: "../docs/screenshots/screenshot-signup.png",
       fullPage: false,
     });
   });
@@ -76,7 +76,7 @@ test.describe("Liquid Glass UI Screenshots - iPhone 16 Pro (393x852)", () => {
     await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
 
     await page.screenshot({
-      path: "/opt/cursor/artifacts/screenshot-home-idle.png",
+      path: "../docs/screenshots/screenshot-home-idle.png",
       fullPage: false,
     });
   });
@@ -151,7 +151,7 @@ test.describe("Liquid Glass UI Screenshots - iPhone 16 Pro (393x852)", () => {
     await expect(page.getByText("Stop")).toBeVisible();
 
     await page.screenshot({
-      path: "/opt/cursor/artifacts/screenshot-home-active.png",
+      path: "../docs/screenshots/screenshot-home-active.png",
       fullPage: false,
     });
   });
@@ -251,7 +251,7 @@ test.describe("Liquid Glass UI Screenshots - iPhone 16 Pro (393x852)", () => {
     await expect(page.getByText("Today")).toBeVisible();
 
     await page.screenshot({
-      path: "/opt/cursor/artifacts/screenshot-today.png",
+      path: "../docs/screenshots/screenshot-today.png",
       fullPage: false,
     });
   });
@@ -303,7 +303,7 @@ test.describe("Liquid Glass UI Screenshots - iPhone 16 Pro (393x852)", () => {
     await expect(page.getByText("test@example.com")).toBeVisible();
 
     await page.screenshot({
-      path: "/opt/cursor/artifacts/screenshot-settings.png",
+      path: "../docs/screenshots/screenshot-settings.png",
       fullPage: false,
     });
   });
