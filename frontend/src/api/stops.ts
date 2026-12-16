@@ -57,17 +57,36 @@ export interface Workday {
 export async function startStop(
   lat: number,
   lng: number,
-  accuracy_m: number
+  accuracy_m: number,
+  extra?: {
+    arrived_at?: string;
+    local_date?: string;
+    redirectOn401?: boolean;
+  }
 ): Promise<Stop> {
   return apiFetch<Stop>("/stops/start", {
     method: "POST",
-    body: JSON.stringify({ lat, lng, accuracy_m }),
+    redirectOn401: extra?.redirectOn401,
+    body: JSON.stringify({
+      lat,
+      lng,
+      accuracy_m,
+      ...(extra?.arrived_at ? { arrived_at: extra.arrived_at } : {}),
+      ...(extra?.local_date ? { local_date: extra.local_date } : {}),
+    }),
   });
 }
 
-export async function stopStop(stopId: string): Promise<Stop> {
-  return apiFetch<Stop>(`/stops/${stopId}/stop`, {
+export async function stopStop(
+  stopId: string,
+  extra?: { left_at?: string; redirectOn401?: boolean }
+): Promise<Stop> {
+  const query = extra?.left_at
+    ? `?left_at=${encodeURIComponent(extra.left_at)}`
+    : "";
+  return apiFetch<Stop>(`/stops/${stopId}/stop${query}`, {
     method: "POST",
+    redirectOn401: extra?.redirectOn401,
   });
 }
 

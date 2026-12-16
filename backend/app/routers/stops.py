@@ -1,4 +1,4 @@
-from datetime import datetime, timezone, date
+from datetime import datetime, timezone, date, timedelta
 from typing import Annotated
 import uuid
 
@@ -56,6 +56,32 @@ def get_last_closed_stop(db: Session, workday_id: uuid.UUID) -> Stop | None:
     )
 
 
+def resolve_client_time(value: datetime | None) -> datetime:
+    """Use the phone's timestamp when a drive is uploaded later.
+
+    Returned value is naive UTC so Postgres does not shift it into the
+    server's local timezone.
+    """
+    now = datetime.now(timezone.utc)
+    if value is None:
+        resolved = now
+    elif value.tzinfo is None:
+        resolved = value.replace(tzinfo=timezone.utc)
+    else:
+        resolved = value.astimezone(timezone.utc)
+    if resolved > now + timedelta(minutes=5):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Timestamp is in the future",
+        )
+    if resolved < now - timedelta(days=14):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Timestamp is too old",
+        )
+    return resolved.replace(tzinfo=None)
+
+
 def get_next_seq(db: Session, workday_id: uuid.UUID) -> int:
     """Get the next sequence number for a stop."""
     last_stop = (
@@ -73,8 +99,14 @@ async def start_stop(
     current_user: CurrentUser,
     db: Annotated[Session, Depends(get_db)],
 ):
-    today = date.today()
-    workday = get_or_create_workday(db, current_user.id, today)
+    arrived = resolve_client_time(stop_data.arrived_at)
+    if stop_data.local_date is not None:
+        work_date = stop_data.local_date
+    elif stop_data.arrived_at is None:
+        work_date = date.today()
+    else:
+        work_date = arrived.date()
+    workday = get_or_create_workday(db, current_user.id, work_date)
 
     active = get_active_stop(db, workday.id)
     if active:
@@ -90,7 +122,7 @@ async def start_stop(
     stop = Stop(
         workday_id=workday.id,
         seq=seq,
-        arrived_at=datetime.now(timezone.utc),
+        arrived_at=arrived,
         lat=stop_data.lat,
         lng=stop_data.lng,
         accuracy_m=stop_data.accuracy_m,
@@ -124,6 +156,7 @@ async def stop_stop(
     stop_id: uuid.UUID,
     current_user: CurrentUser,
     db: Annotated[Session, Depends(get_db)],
+    left_at: datetime | None = None,
 ):
     stop = (
         db.query(Stop)
@@ -144,7 +177,18 @@ async def stop_stop(
             detail="Stop has already been ended",
         )
 
-    stop.left_at = datetime.now(timezone.utc)
+    finished_at = resolve_client_time(left_at)
+    arrived_utc = (
+        stop.arrived_at.replace(tzinfo=None)
+        if stop.arrived_at.tzinfo is None
+        else stop.arrived_at.astimezone(timezone.utc).replace(tzinfo=None)
+    )
+    if finished_at < arrived_utc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Leave time is before arrival",
+        )
+    stop.left_at = finished_at
     db.commit()
     db.refresh(stop)
 

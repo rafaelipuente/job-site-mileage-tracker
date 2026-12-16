@@ -112,6 +112,42 @@ class TestStopStop:
         assert second_stop.status_code == 409
         assert "already been ended" in second_stop.json()["detail"]
 
+    @patch("app.routers.stops.reverse_geocode", new_callable=AsyncMock)
+    def test_stop_keeps_client_leave_time(self, mock_geocode, client, auth_headers):
+        mock_geocode.return_value = "123 Main St"
+        from datetime import datetime, timedelta, timezone
+
+        arrived = datetime.now(timezone.utc) - timedelta(hours=2)
+        left = arrived + timedelta(minutes=40)
+        start_response = client.post(
+            "/v1/stops/start",
+            json={
+                "lat": 40.7128,
+                "lng": -74.0060,
+                "accuracy_m": 10.0,
+                "arrived_at": arrived.isoformat(),
+                "local_date": arrived.date().isoformat(),
+            },
+            headers=auth_headers,
+        )
+        assert start_response.status_code == 201
+        stop_id = start_response.json()["id"]
+        arrived_back = datetime.fromisoformat(start_response.json()["arrived_at"])
+        if arrived_back.tzinfo is None:
+            arrived_back = arrived_back.replace(tzinfo=timezone.utc)
+        assert abs((arrived_back - arrived).total_seconds()) < 2
+
+        stop_response = client.post(
+            f"/v1/stops/{stop_id}/stop",
+            params={"left_at": left.isoformat()},
+            headers=auth_headers,
+        )
+        assert stop_response.status_code == 200
+        left_back = datetime.fromisoformat(stop_response.json()["left_at"])
+        if left_back.tzinfo is None:
+            left_back = left_back.replace(tzinfo=timezone.utc)
+        assert abs((left_back - left).total_seconds()) < 2
+
     def test_stop_not_found(self, client, auth_headers):
         import uuid
         response = client.post(f"/v1/stops/{uuid.uuid4()}/stop", headers=auth_headers)

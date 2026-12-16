@@ -1,13 +1,25 @@
+import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { StartStopButton } from "../components/StartStopButton";
 import { ElapsedTimer } from "../components/ElapsedTimer";
 import { SaveLocationButton } from "../components/SaveLocationButton";
 import { useGeolocation } from "../hooks/useGeolocation";
-import { getToday, startStop, stopStop, type Workday } from "../api/stops";
+import { getToday, type Workday } from "../api/stops";
+import {
+  captureStart,
+  captureStop,
+  flushDriveQueue,
+  liveDriveApi,
+  loadDriveQueue,
+  localActiveSince,
+  trackingLooksActive,
+  type DriveOp,
+} from "../services/driveQueue";
 
 export function HomePage() {
   const queryClient = useQueryClient();
   const { getCurrentPosition, error: geoError } = useGeolocation();
+  const [queue, setQueue] = useState<DriveOp[]>(() => loadDriveQueue());
 
   const { data: workday, isLoading } = useQuery<Workday | null>({
     queryKey: ["today"],
@@ -15,14 +27,43 @@ export function HomePage() {
     refetchInterval: 30000,
   });
 
+  useEffect(() => {
+    let cancelled = false;
+    const uploadSavedDrives = async () => {
+      try {
+        const result = await flushDriveQueue(liveDriveApi());
+        if (!cancelled && result.synced > 0) {
+          queryClient.invalidateQueries({ queryKey: ["today"] });
+        }
+      } catch {
+        // The taps stay in device storage for the next attempt.
+      }
+      if (!cancelled) setQueue(loadDriveQueue());
+    };
+    void uploadSavedDrives();
+    window.addEventListener("online", uploadSavedDrives);
+    const timer = window.setInterval(uploadSavedDrives, 20000);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("online", uploadSavedDrives);
+      window.clearInterval(timer);
+    };
+  }, [queryClient]);
+
   const startMutation = useMutation({
     mutationFn: async () => {
       const position = await getCurrentPosition();
-      return startStop(
-        position.coords.latitude,
-        position.coords.longitude,
-        position.coords.accuracy
+      const api = liveDriveApi();
+      const result = await captureStart(
+        {
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+          accuracy_m: position.coords.accuracy ?? 0,
+        },
+        api
       );
+      if (result.queued) await flushDriveQueue(api);
+      setQueue(loadDriveQueue());
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["today"] });
@@ -31,16 +72,19 @@ export function HomePage() {
 
   const stopMutation = useMutation({
     mutationFn: async () => {
-      if (!workday?.active_stop) throw new Error("No active stop");
-      return stopStop(workday.active_stop.id);
+      const api = liveDriveApi();
+      const result = await captureStop({ stopId: workday?.active_stop?.id }, api);
+      if (result.queued) await flushDriveQueue(api);
+      setQueue(loadDriveQueue());
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["today"] });
     },
   });
 
-  const isActive = !!workday?.active_stop;
+  const isActive = trackingLooksActive(!!workday?.active_stop, queue);
   const activeStop = workday?.active_stop;
+  const timerStart = activeStop?.arrived_at ?? localActiveSince(queue);
   const error = geoError || startMutation.error?.message || stopMutation.error?.message;
 
   if (isLoading) {
@@ -67,9 +111,9 @@ export function HomePage() {
           </div>
         )}
 
-        {isActive && activeStop && (
+        {isActive && timerStart && (
           <div className="mb-10 text-center">
-            <ElapsedTimer startTime={activeStop.arrived_at} />
+            <ElapsedTimer startTime={timerStart} />
           </div>
         )}
 
@@ -90,12 +134,22 @@ export function HomePage() {
                 {activeStop.address}
               </p>
             </>
+          ) : isActive ? (
+            <p className="text-base" style={{ color: 'var(--text-secondary)' }}>
+              Saved on this phone. It will upload when you have signal.
+            </p>
           ) : (
             <p className="text-base" style={{ color: 'var(--text-tertiary)' }}>
               Tap Start when you arrive at a job site
             </p>
           )}
         </div>
+
+        {queue.length > 0 && !(isActive && !activeStop) && (
+          <p className="mt-6 text-sm text-center" style={{ color: 'var(--text-secondary)' }}>
+            Saved on this phone. It will upload when you have signal.
+          </p>
+        )}
 
         {workday && !isActive && workday.stops.length > 0 && (
           <div className="mt-10 grid grid-cols-2 gap-4 text-center w-full max-w-xs">

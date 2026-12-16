@@ -5,6 +5,7 @@ const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5555";
 
 interface FetchOptions extends RequestInit {
   requireAuth?: boolean;
+  redirectOn401?: boolean;
 }
 
 export class ApiError extends Error {
@@ -62,7 +63,7 @@ export async function apiFetch<T>(
   endpoint: string,
   options: FetchOptions = {}
 ): Promise<T> {
-  const { requireAuth = true, ...fetchOptions } = options;
+  const { requireAuth = true, redirectOn401 = true, ...fetchOptions } = options;
 
   const headers: HeadersInit = {
     "Content-Type": "application/json",
@@ -104,7 +105,9 @@ export async function apiFetch<T>(
       return retryResponse.json();
     }
     await removeAccessToken();
-    window.location.href = "/login";
+    if (redirectOn401) {
+      window.location.href = "/login";
+    }
     throw new ApiError(401, "Session expired");
   }
 
